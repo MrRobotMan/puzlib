@@ -51,3 +51,42 @@ checked_impl!(CheckedSub, checked_sub, i32);
 checked_impl!(CheckedSub, checked_sub, i64);
 checked_impl!(CheckedSub, checked_sub, isize);
 checked_impl!(CheckedSub, checked_sub, i128);
+
+/// Convert a number from one base representation to another
+pub trait ConvertBase {
+    /// Convert a number from a representation in base A to that in base B
+    fn convert_base(self, from_base: Self, to_base: Self) -> Self;
+}
+
+macro_rules! convert {
+    ($t:ty) => {
+        impl ConvertBase for $t {
+            fn convert_base(mut self, from_base: Self, to_base: Self) -> Self {
+                let mut digits = Vec::new();
+                while self > 0 {
+                    digits.push(self % to_base);
+                    self /= to_base;
+                }
+                let mut result = 0;
+                for d in digits.iter().rev() {
+                    result = result * from_base + d;
+                }
+                result
+            }
+        }
+    };
+}
+
+convert!(u8);
+convert!(u16);
+convert!(u32);
+convert!(u64);
+convert!(usize);
+convert!(u128);
+
+convert!(i8);
+convert!(i16);
+convert!(i32);
+convert!(i64);
+convert!(isize);
+convert!(i128);
